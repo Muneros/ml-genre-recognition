@@ -1,0 +1,22 @@
+import numpy as np
+import scipy.fft 
+import os
+fb1= 400 #frequency
+fb2=440
+fb3=480
+fb=np.array(fb1,fb2,fb3)
+def sinusoid(fb):
+    t=np.linspace(0,1,100)
+    sin_vals=np.array([])
+    
+    sin_vals=(np.e**(1j*2*np.pi*t*fb ))
+    return sin_vals
+
+
+
+
+
+
+def mfcc_extraction():
+    
+    return 0

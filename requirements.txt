@@ -1,0 +1,5 @@
+librosa
+scipy
+matplotlib
+scikit-learn
+tensorflow

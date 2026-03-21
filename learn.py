@@ -1,37 +1,28 @@
 import numpy as np
 import matplotlib.pyplot as plt
 import scipy.fft as scft
-fb1= 400 #frequency
-fb2=440
-fb3=480
+import pyaudio as pyad
+freqs = np.array([10, 50, 100, 240, 480, 440, 950, 67, 670])
+
 def sinusoid(fb):
-    t=np.linspace(0,1,100)
-    sin_vals=np.array([])
-    
-    sin_vals=(np.e**(1j*2*np.pi*t*fb ))
-    return sin_vals
+    t = np.linspace(0, 1, 2000)
+    sin_vals = []
+    for i in fb:
+        sin_vals.append(np.exp(1j * 2 * np.pi * t * i))
+    return sin_vals, t
 
+sins, t = sinusoid(freqs)
+sinsum = np.sum(sins, axis=0)
 
+fourier_sin_sum = scft.fft(sinsum)
+xf = scft.fftfreq(len(t), t[1] - t[0])
 
-
-
-sin1=sinusoid(fb1)
-sin2=sinusoid(fb2)
-sin3=sinusoid(fb3)
-sum=sin1+sin2+sin3
-fourier_sin_sum=scft.fft(sum)
-#fourier_sin2=scft.fft(sin2)
-#fourier_sin3=scft.fft(sin3)
-fig1,ax1=plt.subplots()
-ax1.plot(sin1,"-r")
-ax1.plot(sin2,'-b')
-ax1.plot(sin3,'-g')
-ax1.plot(np.zeros(100),"-k")
+fig1, ax1 = plt.subplots()
+ax1.plot(t[:2000], sinsum[:2000].real, "-r")
+ax1.plot(t[:2000], np.zeros(2000), "-k")
 plt.show()
-#print(fourier_sin)
-fig2,ax2=plt.subplots()
-ax2.plot(np.abs(fourier_sin_sum),"-r")
-#ax2.plot(np.abs(fourier_sin2),"-b")
-#ax2.plot(np.abs(fourier_sin3),"-g")
-ax2.plot(np.zeros(100),"-k")
+
+fig2, ax2 = plt.subplots()
+ax2.plot(xf[:2000], np.abs(fourier_sin_sum)[:2000], "-r")
+ax2.plot(xf[:2000], np.zeros(2000), "-k")
 plt.show()
