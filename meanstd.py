@@ -4,11 +4,9 @@ from scipy.io import wavfile
 import scipy.fft as scft
 
 
-filename="songs/hungarian.wav"
-samplerate, data = wavfile.read(filename)
 
-def mean_and_std_feature_extraction(filename):
-    samplerate, data = wavfile.read(filename)
+def meanstd(song):
+    samplerate, data = wavfile.read(song)
     if len(data.shape) > 1:
         data = data.mean(axis=1)
 
@@ -50,22 +48,6 @@ def mean_and_std_feature_extraction(filename):
         centroids.append(centroid)
 
     
-    #GENERACJA SPEKTROGRAMU DLA WIZUWALIZACJI DANYCG
-    #spectrogram_matrix = np.array(spectrogram_data).T
-
-
-    #plt.figure(figsize=(12, 6)) 
-    #plt.imshow(spectrogram_matrix, aspect='auto', origin='lower', 
-            #cmap='viridis', extent=[0, len(data_table), 0, samplerate/2],
-            #vmin=-80, vmax=50)
-
-    #plt.title(f"Spektrogram Utworu - {filename}")
-    #plt.xlabel("Czas (nr chunku)")
-    #plt.ylabel("Częstotliwość (Hz)")
-    
-    #plt.colorbar(label='Amplituda [dB]')
-    #plt.show()
-    
     mean_centroid = np.mean(centroids)
     std_centroid = np.std(centroids)
 
@@ -74,4 +56,4 @@ def mean_and_std_feature_extraction(filename):
     print(f"Wartość cechy średniej:{mean_centroid/(samplerate/2)}")
     print(f"Wartość cechy wariancji:{std_centroid/(samplerate/2)}")
     return [mean_centroid/(samplerate/2),std_centroid/(samplerate/2)]
-mean_and_std_feature_extraction(filename)
+

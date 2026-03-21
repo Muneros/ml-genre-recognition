@@ -3,7 +3,7 @@ import scipy.fft  as scft
 import wave
 import matplotlib.pyplot as plt
 from scipy.io import wavfile
-example="songs/Litany.wav"
+
 
 def mfcc_extraction(filename):    
     def hztomel(freq):
@@ -79,7 +79,7 @@ def mfcc_extraction(filename):
 
     return np.array(data_table)
 
-e=mfcc_extraction(example)
+
 
 
 
@@ -104,4 +104,5 @@ def plot_mfcc(mfcc_features, title="Współczynniki MFCC (bez zerowego)"):
     plt.show()
 
 
-plot_mfcc(e, title=f"MFCC - {example}")
+def normalize_mfcc(data):
+    return (data - np.min(data)) / (np.max(data) - np.min(data))
