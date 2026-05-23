@@ -1,8 +1,8 @@
 import numpy as np
 import scipy.fft  as scft
-import wave
+import librosa
 import matplotlib.pyplot as plt
-from scipy.io import wavfile
+
 from fourier import FFT
 
 def mfcc_extraction(filename):    
@@ -12,7 +12,7 @@ def mfcc_extraction(filename):
         return 700*(10**(mel/2595)-1)
     
     #read file and cut it up into chunks in data_table
-    samplerate, data = wavfile.read(filename)
+    data, samplerate = librosa.load(filename, sr=22050)
     if len(data.shape) > 1:
         data = data.mean(axis=1)
 
@@ -63,7 +63,7 @@ def mfcc_extraction(filename):
             chunk = chunk / rms
             
      #Calculate Power spectrum of the song       
-        fft_values = FFT(chunk * window)
+        fft_values = scft.fft(chunk * window)
         amplitude = np.abs(fft_values)[:chunk_size//2]
         power_spectrum = (amplitude**2)/chunk_size
         
@@ -105,7 +105,11 @@ def plot_mfcc(mfcc_features, title="Współczynniki MFCC"):
 
 
 def normalize_mfcc(data):
-    return (data - np.min(data)) / (np.max(data) - np.min(data))
-e=mfcc_extraction("songs/cryptopsy.wav")
-print (e[2429])
-plot_mfcc(e)
+    
+    scaled_data = (data - np.min(data)) / (np.max(data) - np.min(data) + 1e-8)
+    
+    return scaled_data
+#e=mfcc_extraction("songs/blues/blues.00001.wav")
+#e=normalize_mfcc(e)
+#print (e[30])
+#plot_mfcc(e)
