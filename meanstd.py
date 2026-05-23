@@ -1,5 +1,5 @@
 import numpy as np
-import matplotlib.pyplot as plt
+from fourier import FFT
 from scipy.io import wavfile
 import scipy.fft as scft
 
@@ -15,7 +15,7 @@ def meanstd(song):
     chunk_size = 2048
     i = 1
     centroids=[]
-    freqs = scft.fftfreq(chunk_size, 1/samplerate)[:chunk_size//2] #ONLY POSITIVE VALUES
+    freqs = FFT(chunk_size, 1/samplerate)[:chunk_size//2] #ONLY POSITIVE VALUES
 
     while (i + 1) * chunk_size < len(data):
         audio_chunk = data[i * chunk_size : (i + 1) * chunk_size]
@@ -32,7 +32,7 @@ def meanstd(song):
         if rms > 0:
             chunk = chunk / rms
             
-        fft_values = scft.fft(chunk * window)
+        fft_values = FFT(chunk * window)
         amplitude = np.abs(fft_values)
         #db_spectrum = 20 * np.log10(amplitude + 1e-9)
         #spectrogram_data.append(db_spectrum[:chunk_size//2])
@@ -57,3 +57,4 @@ def meanstd(song):
     print(f"Wartość cechy wariancji:{std_centroid/(samplerate/2)}")
     return [mean_centroid/(samplerate/2),std_centroid/(samplerate/2)]
 
+meanstd("songs/cryptopsy.wav")

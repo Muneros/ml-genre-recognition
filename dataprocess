@@ -1,6 +1,0 @@
-#from meanstd import mean_and_std_feature_extraction
-from mfcc import mfcc_extraction, plot_mfcc,normalize_mfcc
-from meanstd import meanstd
-e=mfcc_extraction("songs/Sabbath.wav")
-print(meanstd("songs/Sabbath.wav"))
-plot_mfcc(e)

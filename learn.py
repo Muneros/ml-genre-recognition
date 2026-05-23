@@ -1,7 +1,8 @@
 import numpy as np
 import matplotlib.pyplot as plt
 import scipy.fft as scft
-import pyaudio as pyad
+
+from fourier import FFT
 freqs = np.array([10, 50, 100, 240, 480, 440, 950, 67, 670])
 
 def sinusoid(fb):
@@ -14,7 +15,7 @@ def sinusoid(fb):
 sins, t = sinusoid(freqs)
 sinsum = np.sum(sins, axis=0)
 
-fourier_sin_sum = scft.fft(sinsum)
+fourier_sin_sum = (sinsum)
 xf = scft.fftfreq(len(t), t[1] - t[0])
 
 fig1, ax1 = plt.subplots()
@@ -63,7 +64,7 @@ def mean_and_std_feature_extraction(filename):
         if rms > 0:
             chunk = chunk / rms
             
-        fft_values = scft.fft(chunk * window)
+        fft_values = FFT(chunk * window)
         amplitude = np.abs(fft_values)
         #db_spectrum = 20 * np.log10(amplitude + 1e-9)
         #spectrogram_data.append(db_spectrum[:chunk_size//2])

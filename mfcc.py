@@ -3,7 +3,7 @@ import scipy.fft  as scft
 import wave
 import matplotlib.pyplot as plt
 from scipy.io import wavfile
-
+from fourier import FFT
 
 def mfcc_extraction(filename):    
     def hztomel(freq):
@@ -63,7 +63,7 @@ def mfcc_extraction(filename):
             chunk = chunk / rms
             
      #Calculate Power spectrum of the song       
-        fft_values = scft.fft(chunk * window)
+        fft_values = FFT(chunk * window)
         amplitude = np.abs(fft_values)[:chunk_size//2]
         power_spectrum = (amplitude**2)/chunk_size
         
@@ -83,7 +83,7 @@ def mfcc_extraction(filename):
 
 
 
-def plot_mfcc(mfcc_features, title="Współczynniki MFCC (bez zerowego)"):
+def plot_mfcc(mfcc_features, title="Współczynniki MFCC"):
     
     mfcc_data = mfcc_features[:, 1:].T
     
@@ -106,3 +106,6 @@ def plot_mfcc(mfcc_features, title="Współczynniki MFCC (bez zerowego)"):
 
 def normalize_mfcc(data):
     return (data - np.min(data)) / (np.max(data) - np.min(data))
+e=mfcc_extraction("songs/cryptopsy.wav")
+print (e[2429])
+plot_mfcc(e)
