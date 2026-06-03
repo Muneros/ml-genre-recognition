@@ -1,49 +1,51 @@
+import os
 import numpy as np
+import librosa
 import joblib
-from tensorflow.keras.models import load_model
 from mfcc import mfcc_extraction
+from meanstd import meanstd
 
-def normalize_mfcc(data):
-    return (data - np.min(data)) / (np.max(data) - np.min(data) + 1e-8)
-
-def predict_new_song(audio_file_path, frames_per_matrix=32):
-    
-    
-    model = load_model('model/fma_cnn_audio.keras')
-    encoder = joblib.load('model/fma_label_encoder.pkl')
-
-    try:
-        
-        raw_mfccs = mfcc_extraction(audio_file_path)
-        clean_mfccs = raw_mfccs[:, 1:14] 
-        
-        song_chunks = []
-        for start in range(0, len(clean_mfccs) - frames_per_matrix + 1, frames_per_matrix):
-            matrix_block = clean_mfccs[start : start + frames_per_matrix]
-            scaled_block = normalize_mfcc(matrix_block)
-            song_chunks.append(scaled_block)
-            
-        X_new = np.array(song_chunks)[..., np.newaxis]
-        
-    except Exception as e:
-        print(f"Error with {e}")
+def predict_genre(file_path, model_path="model/rf_model.pkl", scaler_path="model/scaler.pkl", le_path="model/label_encoder.pkl"):
+    if not os.path.exists(file_path):
+        print(f"Error: File not found at {file_path}")
         return
 
-    
-    predictions = model.predict(X_new, verbose=0)
-    
-    average_prediction = np.mean(predictions, axis=0)
-    winning_index = np.argmax(average_prediction)
-    predicted_genre = encoder.inverse_transform([winning_index])[0]
-    confidence = average_prediction[winning_index] * 100
+    clf = joblib.load(model_path)
+    scaler = joblib.load(scaler_path)
+    le = joblib.load(le_path)
 
-    print("\n Probabilities")
-    for i, prob in enumerate(average_prediction):
-        genre_name = encoder.inverse_transform([i])[0]
-        print(f"{genre_name}: {prob*100:.1f}%")
+    data, sr = librosa.load(file_path, sr=22050)
+    
+    mfcc_matrix = mfcc_extraction(data, sr)
+    stats = meanstd(file_path)
 
-    print(f"\n🎸 Verdict: {predicted_genre.upper()} (Confidence: {confidence:.1f}%)")
+    mfcc_mean = np.mean(mfcc_matrix, axis=0)
+    mfcc_var = np.var(mfcc_matrix, axis=0)
+
+    row = list(mfcc_mean) + list(mfcc_var) + list(stats)
+    
+    X_new = np.array([row])
+    X_new_scaled = scaler.transform(X_new)
+
+    prediction = clf.predict(X_new_scaled)
+    final_genre = le.inverse_transform(prediction)[0]
+    
+    probabilities = clf.predict_proba(X_new_scaled)[0]
+
+    print(f"\n--- Song Analysis: {os.path.basename(file_path)} ---")
+    print(f"Predicted Genre: {final_genre.upper()}")
+    print("\nGenre Probability Breakdown:")
+    
+    genre_probabilities = []
+    for idx, prob in enumerate(probabilities):
+        genre_name = le.inverse_transform([idx])[0]
+        genre_probabilities.append((genre_name, prob))
+        
+    genre_probabilities.sort(key=lambda x: x[1], reverse=True)
+    
+    for genre, prob in genre_probabilities:
+        print(f"- {genre}: {prob * 100:.2f}%")
 
 if __name__ == "__main__":
-    
-    predict_new_song("songs/hungarian.wav")
+    SONG_PATH = "songs/Ecstasy.wav" 
+    predict_genre(SONG_PATH)

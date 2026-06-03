@@ -5,14 +5,13 @@ import matplotlib.pyplot as plt
 
 from fourier import FFT
 
-def mfcc_extraction(filename):    
+def mfcc_extraction(data, samplerate):    
     def hztomel(freq):
         return 2595*np.log10(1+freq/700)
     def meltohz(mel):
         return 700*(10**(mel/2595)-1)
     
     #read file and cut it up into chunks in data_table
-    data, samplerate = librosa.load(filename, sr=22050)
     if len(data.shape) > 1:
         data = data.mean(axis=1)
 
